@@ -330,4 +330,38 @@ describe("Layout tag", () => {
       },
     });
   });
+
+  it("Named slots are forwarded or replaced across multiple layouts", async () => {
+    const template = `{{ layout "section.vto" }}{{ slot trail }}Article{{ /slot }}{{ /layout }}`;
+    const section = `{{ layout "shell.vto" }}{{ slot trail }}{{ trail }} / Section{{ /slot }}{{ /layout }}`;
+    const shell = `{{ layout "base.vto" }}{{ slot trail }}{{ trail }} / Site{{ /slot }}{{ /layout }}`;
+
+    await test({
+      template,
+      expected: "Article / Section / Site",
+      includes: {
+        "/section.vto": section,
+        "/shell.vto": shell,
+        "/base.vto": "{{ trail }}",
+      },
+    });
+    await test({
+      template,
+      expected: "Section / Site",
+      includes: {
+        "/section.vto": `{{ layout "shell.vto" }}{{ slot trail }}Section{{ /slot }}{{ /layout }}`,
+        "/shell.vto": shell,
+        "/base.vto": "{{ trail }}",
+      },
+    });
+    await test({
+      template,
+      expected: "Site / Article / Section",
+      includes: {
+        "/section.vto": section,
+        "/shell.vto": `{{ layout "base.vto" }}{{ slot trail }}Site / {{ trail }}{{ /slot }}{{ /layout }}`,
+        "/base.vto": "{{ trail }}",
+      },
+    });
+  });
 });

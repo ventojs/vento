@@ -359,4 +359,16 @@ salute: Hello from front matter
       },
     });
   });
+
+  it("Nested includes preserve each caller's value", async () => {
+    await test({
+      template: `{{ set title = "Outer" }}{{ include "middle.vto" { title: "Middle" } }}|{{ title }}`,
+      expected: "Inner|Middle|Outer",
+      includes: {
+        "/middle.vto": `{{ include "inner.vto" { title: "Inner" } }}|{{ title }}`,
+        "/inner.vto": `{{ include "leaf.vto" }}`,
+        "/leaf.vto": "{{ title }}",
+      },
+    });
+  });
 });
